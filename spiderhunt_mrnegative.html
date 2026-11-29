@@ -209,21 +209,29 @@
             }
         });
 
-        // 3. Page 7: Final Hunt status ([🔓 UNLOCKED] once all 5 villains are Solved)
+                // 3. Page 7: Final Hunt status ([🔓 UNLOCKED] once all 5 villains are Solved)
         const finalEl = document.getElementById("status-final");
-        if (finalEl) {
-            const finalLink = finalEl.parentElement ? finalEl.parentElement.querySelector("a") : null;
+        if (finalEl && finalEl.parentElement) {
+            const li = finalEl.parentElement;
+            let finalLink = li.querySelector("a");
             const finalSolved = Boolean(getSolvedAnswer("final"));
 
             finalEl.style.fontSize = "12px";
             finalEl.style.fontWeight = "bold";
 
-            if (finalSolved) {
-                finalEl.textContent = "[✅ SOLVED]";
-                finalEl.style.color = "#155724";
-            } else if (allVillainsSolved) {
-                finalEl.textContent = "[🔓 UNLOCKED]";
-                finalEl.style.color = "#666666";
+            if (finalSolved || allVillainsSolved) {
+                finalEl.textContent = finalSolved ? "[✅ SOLVED]" : "[🔓 UNLOCKED]";
+                finalEl.style.color = finalSolved ? "#155724" : "#666666";
+
+                if (!finalLink) {
+                    const labelText = li.firstChild ? li.firstChild.textContent.trim() : "Page 7: Hunting for Spiders";
+                    li.innerHTML = '<a href="hunting_for_spiders.html" style="color: #111111; text-decoration: underline;">' + labelText + '</a> ';
+                    li.appendChild(finalEl);
+                } else {
+                    finalLink.style.pointerEvents = "auto";
+                    finalLink.style.color = "#111111";
+                    finalLink.style.textDecoration = "underline";
+                }
             } else {
                 finalEl.textContent = "[🔒 LOCKED]";
                 finalEl.style.color = "#888888";
@@ -234,6 +242,7 @@
                 }
             }
         }
+
     }
 
     document.getElementById("answer-form").addEventListener("submit", async function(e) {
