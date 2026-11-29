@@ -408,14 +408,30 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
 
         let entryHtml = "";
         if (!isComplete) {
-            const len = puzzle.steps.at(state.currentStepIndex).length;
-
-            const placeholder = len + (len === 1 ? " letter" : " letters");
+            const step = puzzle.steps.at(state.currentStepIndex);
+            const pattern = step.pattern || [step.length];
             const fbClass = state.feedbackType === "error" ? "feedback-error" : "feedback-success";
-            entryHtml = '<form class="entry-form" onsubmit="handleGuess(event)"><input type="text" class="entry-input" id="active-entry-input" placeholder="' + placeholder + '" autocomplete="off" /><button type="submit" class="entry-btn">Go</button></form><div class="feedback-msg ' + fbClass + '">' + escapeHtml(state.feedback) + '</div>';
+
+            let globalIdx = 0;
+            const wordsHtml = pattern.map(function(wordLen) {
+                let boxes = "";
+                for (let i = 0; i < wordLen; i++) {
+                    boxes += '<input type="text" maxlength="1" class="letter-blank-box" data-idx="' + globalIdx + '" autocomplete="off" aria-label="Letter ' + (globalIdx + 1) + '" />';
+                    globalIdx++;
+                }
+                return '<div class="word-blank-group">' + boxes + '</div>';
+            }).join("");
+
+            entryHtml =
+                '<form class="blank-entry-form" onsubmit="handleGuess(event)">' +
+                    '<div class="word-blanks-container" id="word-blanks-container">' + wordsHtml + '</div>' +
+                    '<button type="submit" class="entry-btn" style="width: 100%; padding: 8px; margin-top: 8px;">Go</button>' +
+                '</form>' +
+                '<div class="feedback-msg ' + fbClass + '">' + escapeHtml(state.feedback) + '</div>';
         } else {
             entryHtml = '<div class="solved-banner">CHAIN COMPLETE!</div>';
         }
+
 
         let cluesPanelHtml = "";
         if (!isComplete) {
@@ -437,48 +453,109 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
         workspace.innerHTML =
             '<div class="workspace-header"><span>' + escapeHtml(puzzle.title) + ' — Word Chain</span><span>Progress: ' + state.currentStepIndex + ' / ' + puzzle.steps.length + '</span></div>' +
             '<div class="workspace-body"><div class="ladder-panel"><div class="panel-label">Word Ladder</div>' + ladderHtml + entryHtml + '</div>' + cluesPanelHtml + '</div>';
+		attachBlankBoxListeners();
+
     }
 
     function selectClue(stepIdx) {
         puzzleState[activePuzzleId].selectedClueStepIndex = stepIdx;
         puzzleState[activePuzzleId].feedback = "";
         renderActiveWorkspace();
-        const inputEl = document.getElementById("active-entry-input");
-        if (inputEl) inputEl.focus();
+      	focusFirstBlank();
+    }
+    function attachBlankBoxListeners() {
+        const boxes = Array.from(document.querySelectorAll(".letter-blank-box"));
+        if (boxes.length === 0) return;
+
+        boxes.forEach(function(box, idx) {
+            box.addEventListener("input", function() {
+                const cleaned = box.value.toUpperCase().replace(/[^A-Z]/g, "");
+                box.value = cleaned.slice(-1);
+                if (box.value && idx < boxes.length - 1) {
+                    boxes.at(idx + 1).focus();
+                }
+            });
+
+            box.addEventListener("keydown", function(e) {
+                if (e.key === "Backspace" && !box.value && idx > 0) {
+                    boxes.at(idx - 1).focus();
+                    boxes.at(idx - 1).value = "";
+                } else if (e.key === "ArrowLeft" && idx > 0) {
+                    boxes.at(idx - 1).focus();
+                } else if (e.key === "ArrowRight" && idx < boxes.length - 1) {
+                    boxes.at(idx + 1).focus();
+                }
+            });
+
+            // Support pasting a full multi-word answer directly into the first box
+            box.addEventListener("paste", function(e) {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData).getData("text").toUpperCase().replace(/[^A-Z]/g, "");
+                for (let i = 0; i < pasted.length && (idx + i) < boxes.length; i++) {
+                    boxes.at(idx + i).value = pasted.charAt(i);
+                }
+                const nextFocus = Math.min(idx + pasted.length, boxes.length - 1);
+                boxes.at(nextFocus).focus();
+            });
+        });
+    }
+
+    function focusFirstBlank() {
+        const firstBox = document.querySelector(".letter-blank-box");
+        if (firstBox) firstBox.focus();
     }
 
     async function handleGuess(event) {
         event.preventDefault();
         const puzzle = PUZZLES.find(function(p) { return p.id === activePuzzleId; });
         const state = puzzleState[activePuzzleId];
-        const inputEl = document.getElementById("active-entry-input");
-        if (!inputEl) return;
+        const boxes = Array.from(document.querySelectorAll(".letter-blank-box"));
+        if (boxes.length === 0) return;
 
-        const guess = inputEl.value.trim().toUpperCase();
-        if (!guess) return;
+        const rawLetters = boxes.map(function(b) { return b.value.toUpperCase().replace(/[^A-Z]/g, ""); }).join("");
+        if (rawLetters.length < boxes.length) {
+            state.feedback = "Please fill in all " + boxes.length + " blanks.";
+            state.feedbackType = "error";
+            renderActiveWorkspace();
+            const firstEmpty = Array.from(document.querySelectorAll(".letter-blank-box")).find(function(b) { return !b.value; });
+            if (firstEmpty) firstEmpty.focus();
+            return;
+        }
 
-        const guessHash = await sha256(guess);
-        const expectedHash = puzzle.steps.at(state.currentStepIndex).answerHash;
+        const step = puzzle.steps.at(state.currentStepIndex);
+        const pattern = step.pattern || [step.length];
 
-        if (guessHash === expectedHash) {
-            state.solvedWords.push(guess);
+        // Format display string with spaces between words (e.g. "RED FOX")
+        let cursor = 0;
+        const formattedGuess = pattern.map(function(wordLen) {
+            const slice = rawLetters.slice(cursor, cursor + wordLen);
+            cursor += wordLen;
+            return slice;
+        }).join(" ");
+
+        // Note: Your existing hashes in PUZZLES include the space for multi-word answers (e.g. "RED FOX")
+        const guessHash = await sha256(formattedGuess);
+
+        if (guessHash === step.answerHash) {
+            state.solvedWords.push(formattedGuess);
             state.currentStepIndex += 1;
             state.feedback = "Correct!";
             state.feedbackType = "success";
             renderAll();
-
-            const nextInput = document.getElementById("active-entry-input");
-            if (nextInput) nextInput.focus();
+            focusFirstBlank();
         } else {
-            state.feedback = '"' + guess + '" is not the next word.';
+            state.feedback = '"' + formattedGuess + '" is not the next word.';
             state.feedbackType = "error";
             renderActiveWorkspace();
-            const retryInput = document.getElementById("active-entry-input");
-            if (retryInput) {
-                retryInput.value = guess;
-                retryInput.select();
+            // Keep their typed letters in the boxes so they can easily edit a single letter
+            const newBoxes = Array.from(document.querySelectorAll(".letter-blank-box"));
+            for (let i = 0; i < rawLetters.length && i < newBoxes.length; i++) {
+                newBoxes.at(i).value = rawLetters.charAt(i);
             }
+            if (newBoxes.length > 0) newBoxes.at(newBoxes.length - 1).focus();
         }
+    }
+
     }
    async function sha256(message) {
         const msgBuffer = new TextEncoder().encode(message);
