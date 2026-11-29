@@ -209,7 +209,7 @@
             }
         });
 
-        // 3. Page 7: Final Hunt status ([🔓 UNLOCKED] once all 5 villains are Solved)
+               // 3. Page 7: Final Hunt status ([🔓 UNLOCKED] once all 5 villains are Solved)
         const finalEl = document.getElementById("status-final");
         if (finalEl) {
             const finalLink = finalEl.parentElement ? finalEl.parentElement.querySelector("a") : null;
@@ -221,9 +221,19 @@
             if (finalSolved) {
                 finalEl.textContent = "[✅ SOLVED]";
                 finalEl.style.color = "#155724";
+                if (finalLink) {
+                    finalLink.style.pointerEvents = "auto";
+                    finalLink.style.color = "#111111";
+                    finalLink.style.textDecoration = "underline";
+                }
             } else if (allVillainsSolved) {
                 finalEl.textContent = "[🔓 UNLOCKED]";
                 finalEl.style.color = "#666666";
+                if (finalLink) {
+                    finalLink.style.pointerEvents = "auto";
+                    finalLink.style.color = "#111111";
+                    finalLink.style.textDecoration = "underline";
+                }
             } else {
                 finalEl.textContent = "[🔒 LOCKED]";
                 finalEl.style.color = "#888888";
@@ -234,6 +244,7 @@
                 }
             }
         }
+
     }
 
     document.getElementById("answer-form").addEventListener("submit", async function(e) {
