@@ -34,8 +34,9 @@ body {
 
 /* --- METADATA BAR --- */
 .news-meta {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     font-family: 'Oswald', sans-serif;
     font-size: 14px;
     text-transform: uppercase;
@@ -44,6 +45,19 @@ body {
     margin-top: 5px;
     letter-spacing: 1px;
 }
+
+.news-meta span:first-child {
+    text-align: left;
+}
+
+.news-meta span:nth-child(2) {
+    text-align: center;
+}
+
+.news-meta span:last-child {
+    text-align: right;
+}
+
 
 /* --- NEWSPAPER LAYOUT GRID --- */
 .main-story {
