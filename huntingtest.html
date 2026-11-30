@@ -383,15 +383,33 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
         });
 
         if (allPuzzlesSolved) {
+            // Optional: Mark Page 7 as solved in the sidebar progress tracker too
+            localStorage.setItem("spiderhunt_solved_final", "SOLVED");
+            if (typeof updateSidebarProgress === "function") {
+                updateSidebarProgress();
+            }
+
+            const victoryConfig = {
+                image: "spiderman_jpg", // Replace with your uploaded Spider-Man image filename
+                headline: "SPIDER-MAN'S IDENTITY REMAINS SAFE!", // Replace with your custom victory headline
+                messageParagraphs: [
+                    "'Thanks, folks! Gotta tell you, this job is way better than working for Jameson. I appreciate you keeping on eye on the bad guys while I got settled in!'","Thanks for much for playing Hunting for Spiders at Conline 2026 - we hope you had fun!"
+                ]
+            };
+
+            const paragraphsHtml = victoryConfig.messageParagraphs.map(function(p) {
+                return '<p class="victory-text">' + escapeHtml(p) + '</p>';
+            }).join("");
+
             workspace.innerHTML =
                 '<div class="workspace-header">' +
                     '<span>CASE CLOSED — ALL CHAINS COMPLETE</span>' +
                     '<span>5 / 5 SOLVED</span>' +
                 '</div>' +
                 '<div class="victory-ending-box">' +
-                    '<h2 class="victory-headline">EXTRA! EXTRA! SPIDER-HUNT SOLVED!</h2>' +
-                    '<p class="victory-text">Congratulations! You have cracked all five villain word ladders and uncovered every clue across the Daily Bugle.</p>' +
-                    '<p class="victory-subtext">Thanks for playing!</p>' +
+                    '<img src="' + escapeHtml(victoryConfig.image) + '" alt="Spider-Man" class="victory-hero-img" />' +
+                    '<h2 class="victory-headline">' + escapeHtml(victoryConfig.headline) + '</h2>' +
+                    paragraphsHtml +
                 '</div>';
             return;
         }
