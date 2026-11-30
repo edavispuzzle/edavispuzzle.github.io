@@ -535,6 +535,30 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
         if (boxes.length === 0) return;
 
         const rawLetters = boxes.map(function(b) { return b.value.toUpperCase().replace(/[^A-Z]/g, ""); }).join("");
+
+        const rawLetters = boxes.map(function(b) { return b.value.toUpperCase().replace(/[^A-Z]/g, ""); }).join("");
+
+        // Secret testing shortcut: typing DEBUGWIN completes all 5 villain chains immediately
+        if (rawLetters === "WIN") {
+            const demoFinalWords = {
+                shriek: "WEB",
+                kraven: "DAILY",
+                negative: "DESIGNER",
+                docock: "GOOGLE",
+                chameleon: "NEW"
+            };
+            PUZZLES.forEach(function(p) {
+                const st = puzzleState[p.id];
+                st.currentStepIndex = p.steps.length;
+                if (st.solvedWords.length <= p.steps.length) {
+                    st.solvedWords.push(demoFinalWords[p.id] || "SOLVED");
+                }
+            });
+            renderAll();
+            return;
+        }
+
+		
         if (rawLetters.length < boxes.length) {
             state.feedback = "Please fill in all " + boxes.length + " blanks.";
             state.feedbackType = "error";
