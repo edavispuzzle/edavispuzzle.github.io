@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Bugle - Villain Word Ladders</title>
+    <title>Daily Bugle - Villains</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="raddle-embed">
@@ -474,7 +474,7 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
 
         workspace.innerHTML =
             '<div class="workspace-header"><span>' + escapeHtml(puzzle.title) + ' — Word Chain</span><span>Progress: ' + state.currentStepIndex + ' / ' + puzzle.steps.length + '</span></div>' +
-            '<div class="workspace-body"><div class="ladder-panel"><div class="panel-label">Word Ladder</div>' + ladderHtml + entryHtml + '</div>' + cluesPanelHtml + '</div>';
+            '<div class="workspace-body"><div class="ladder-panel"><div class="panel-label">Clue Chain</div>' + ladderHtml + entryHtml + '</div>' + cluesPanelHtml + '</div>';
 		attachBlankBoxListeners();
 
     }
