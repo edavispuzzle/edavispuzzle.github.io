@@ -467,7 +467,7 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
                 return '<button type="button" class="clue-item ' + sel + '" onclick="selectClue(' + stepIdx + ')">' + badge + formatted + '</button>';
             }).join("");
 
-            cluesPanelHtml = '<div class="clues-panel"><div class="panel-label">Available Clues (' + remaining.length + ' remaining)</div>' + clueButtons + '</div>';
+            cluesPanelHtml = '<div class="clues-panel"><div class="panel-label">Solve START clue first, then solve in any order: (' + remaining.length + ' remaining)</div>' + clueButtons + '</div>';
         } else {
             cluesPanelHtml = '<div class="clues-panel"><div class="panel-label">Case File Closed</div><div style="padding:15px;background:#fff;border:1px solid #ccc;font-size:14px;">All steps for <strong>' + escapeHtml(puzzle.title) + '</strong> solved! Click another villain portrait above to continue.</div></div>';
         }
