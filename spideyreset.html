@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Bugle - Progress Reset</title>
+    <link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+
+<div class="newspaper-container" style="max-width: 600px; text-align: center; padding: 40px 25px;">
+    <h1 class="main-headline" style="font-size: 36px; margin-bottom: 12px;">Edition Reset</h1>
+    <p class="sub-headline" style="margin-bottom: 24px;">Your hunt progress has been cleared.</p>
+    <hr style="margin-bottom: 24px;">
+
+    <p style="font-size: 16px; line-height: 1.5; margin-bottom: 28px;">
+        All saved puzzle states have been reset to the beginning. You are ready to start fresh from Page 1.
+    </p>
+
+    <a href="spiderhunt_intro.html" class="puzzle-action-btn" style="display: inline-flex; width: auto; padding: 12px 28px;">
+        &larr; Return to Page 1: Intro
+    </a>
+</div>
+
+<script>
+    (function() {
+        Object.keys(localStorage).forEach(function(key) {
+            if (key.startsWith("spiderhunt_") || key.startsWith("bugle_")) {
+                localStorage.removeItem(key);
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>
