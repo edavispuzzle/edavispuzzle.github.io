@@ -574,15 +574,7 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
 
     
 
-        // Secret testing shortcut: typing DEBUGWIN completes all 5 villain chains immediately
-        if (rawLetters === "WIN") {
-            const demoFinalWords = {
-                shriek: "WEB",
-                kraven: "DAILY",
-                negative: "DESIGNER",
-                docock: "GOOGLE",
-                chameleon: "NEW"
-            };
+
             PUZZLES.forEach(function(p) {
                 const st = puzzleState[p.id];
                 st.currentStepIndex = p.steps.length;
