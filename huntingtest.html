@@ -362,10 +362,18 @@
                 puzzleState[p.id] = savedState[p.id];
             } else {
                 const indices = p.steps.map(function(_, idx) { return idx; });
+                const sortedClueOrder = [0].concat(
+                    indices.slice(1).sort(function(a, b) {
+                        const clueA = p.steps.at(a).clue.toLowerCase();
+                        const clueB = p.steps.at(b).clue.toLowerCase();
+                        return clueA.localeCompare(clueB);
+                    })
+                );
+
                 puzzleState[p.id] = {
                     currentStepIndex: 0,
                     solvedWords: [p.title.replace(/^\d+\.\s*/, "").toUpperCase()],
-                    clueOrder: shuffleArray(indices),
+                    clueOrder: sortedClueOrder,
                     selectedClueStepIndex: 0,
                     feedback: "",
                     feedbackType: ""
@@ -376,6 +384,7 @@
         saveRaddleProgress();
         renderAll();
     }
+
 
 
     function switchTab(puzzleId) {
