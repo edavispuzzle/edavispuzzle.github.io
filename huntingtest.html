@@ -321,26 +321,50 @@
 
     let activePuzzleId = PUZZLES.at(0).id;
     const puzzleState = {};
+	    const FINAL_STATE_STORAGE_KEY = "spiderhunt_raddle_progress_v1";
+
+    function saveRaddleProgress() {
+        try {
+            localStorage.setItem(FINAL_STATE_STORAGE_KEY, JSON.stringify(puzzleState));
+        } catch (e) {
+            // Ignore storage errors if private browsing blocks writes
+        }
+    }
+
+    function loadRaddleProgress() {
+        try {
+            const raw = localStorage.getItem(FINAL_STATE_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+	
 
     function initPuzzles() {
-        PUZZLES.forEach(function(puzzle) {
-            const remaining = puzzle.steps.map(function(_, idx) { return idx; }).slice(1);
-            const sorted = remaining.sort(function(a, b) {
-                const clueA = puzzle.steps.at(a).clue.replace(/<FIRST>/gi, "").trim().toLowerCase();
-                const clueB = puzzle.steps.at(b).clue.replace(/<FIRST>/gi, "").trim().toLowerCase();
-                return clueA.localeCompare(clueB);
-            });
-            puzzleState[puzzle.id] = {
-                currentStepIndex: 0,
-                solvedWords: [],
-                clueOrder: Array.of(0).concat(sorted),
-                selectedClueStepIndex: 0,
-                feedback: "",
-                feedbackType: ""
-            };
+        const savedState = loadRaddleProgress();
+
+        PUZZLES.forEach(function(p) {
+            if (savedState && savedState[p.id] && Array.isArray(savedState[p.id].solvedWords)) {
+                puzzleState[p.id] = savedState[p.id];
+            } else {
+                const indices = p.steps.map(function(_, idx) { return idx; });
+                puzzleState[p.id] = {
+                    currentStepIndex: 0,
+                    solvedWords: [p.title.replace(/^\d+\.\s*/, "").toUpperCase()],
+                    clueOrder: shuffleArray(indices),
+                    selectedClueStepIndex: 0,
+                    feedback: "",
+                    feedbackType: ""
+                };
+            }
         });
+
+        saveRaddleProgress();
         renderAll();
     }
+
 
     function switchTab(puzzleId) {
         activePuzzleId = puzzleId;
@@ -587,6 +611,8 @@ const allPuzzlesSolved = PUZZLES.every(function(p) {
             state.currentStepIndex += 1;
             state.feedback = "Correct!";
             state.feedbackType = "success";
+			           saveRaddleProgress();
+			
             renderAll();
             focusFirstBlank();
         } else {
